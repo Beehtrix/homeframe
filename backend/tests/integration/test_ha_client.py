@@ -29,6 +29,13 @@ async def connected_client(server: MockHA, **kwargs) -> HAClient:
     return client
 
 
+async def wait_for_state(client: HAClient, state: ConnectionState, timeout: float = 5.0) -> None:
+    """Poll until the client reaches ``state``; a fixed sleep fails on a loaded host."""
+    async with asyncio.timeout(timeout):
+        while client.state is not state:
+            await asyncio.sleep(0.01)
+
+
 # --- connect / auth (FR-HA-1) ---------------------------------------------
 
 
@@ -66,12 +73,11 @@ async def test_reconfigure_clears_auth_failure(ha: MockHA) -> None:
     client = HAClient(initial_backoff=0.01, max_backoff=0.02)
     client.configure(ha.http_url, "wrong-token")
     await client.start()
-    await asyncio.sleep(0.2)
-    assert client.state is ConnectionState.AUTH_FAILED
-
-    client.configure(ha.http_url, VALID_TOKEN)
-    await client.restart()
     try:
+        await wait_for_state(client, ConnectionState.AUTH_FAILED)
+
+        client.configure(ha.http_url, VALID_TOKEN)
+        await client.restart()
         assert await client.wait_connected(timeout=5)
     finally:
         await client.stop()
