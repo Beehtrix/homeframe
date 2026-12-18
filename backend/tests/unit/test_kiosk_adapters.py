@@ -320,6 +320,7 @@ class FakeRegistry:
                 unique_id=entry["unique_id"],
             )
 
+    @property
     def snapshot(self) -> RegistrySnapshot:
         return self._snapshot
 
@@ -364,6 +365,11 @@ def panel_assistant(ok: bool = True, connected: bool = True):
     services = FakeServices(ok)
     kiosks = HomeAssistantKiosks(ha, FakeRegistry(recorded), states, services)
     return kiosks, states, services, recorded["device_id"]
+
+
+async def test_panel_assistant_snapshot_reads_the_registry_property() -> None:
+    kiosks, _states, _services, _device_id = panel_assistant()
+    assert kiosks.snapshot().entities
 
 
 async def test_panel_assistant_is_found_by_its_entities() -> None:

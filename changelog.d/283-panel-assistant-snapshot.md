@@ -1,0 +1,1 @@
+- **Panel Assistant screen discovery (#283):** the Screen dropdown and Kiosk Satellite status now read the registry snapshot property instead of calling it, so pairing an existing Panel Assistant screen works again.

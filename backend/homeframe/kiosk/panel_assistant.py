@@ -90,10 +90,10 @@ class HomeAssistantKiosks:
 
     def snapshot(self):
         """Home Assistant's registry as last read (entities and devices)."""
-        return self._registry.snapshot()
+        return self._registry.snapshot
 
     def panels(self) -> dict[str, PanelEntities]:
-        snapshot = self._registry.snapshot()
+        snapshot = self._registry.snapshot
         found: dict[str, dict[str, Any]] = {}
         for entity in snapshot.entities.values():
             if getattr(entity, "platform", "") != PLATFORM or not entity.device_id:

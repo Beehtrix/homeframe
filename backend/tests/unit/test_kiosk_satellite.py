@@ -58,6 +58,7 @@ class SatelliteRegistry:
                 unique_id=entry["unique_id"],
             )
 
+    @property
     def snapshot(self) -> RegistrySnapshot:
         return self._snapshot
 
